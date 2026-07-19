@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Untuk Nafisa 🎂</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&family=Inter:wght@400;500&display=swap');
+
+  :root{
+    --plum:#2B1B33;
+    --plum2:#3B2545;
+    --coral:#FF6F91;
+    --gold:#FFC857;
+    --cream:#FFF8F0;
+    --lav:#B9A6C9;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:radial-gradient(circle at 20% 20%, var(--plum2), var(--plum) 70%);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    overflow-x:hidden;
+    padding:24px;
+    position:relative;
+  }
+  #stars{position:fixed; inset:0; pointer-events:none; z-index:0;}
+  #stars span{
+    position:absolute; width:3px; height:3px; background:var(--gold);
+    border-radius:50%; opacity:.5; animation:twinkle 3s infinite ease-in-out;
+  }
+  @keyframes twinkle{0%,100%{opacity:.15} 50%{opacity:.8}}
+
+  .card{
+    position:relative; z-index:1;
+    max-width:480px; width:100%;
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(6px);
+    border-radius:28px;
+    padding:40px 32px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+  }
+  .eyebrow{
+    font-size:13px; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--lav); margin-bottom:10px;
+  }
+  h1{
+    font-family:'Fredoka',sans-serif;
+    font-size:clamp(28px,7vw,38px);
+    color:var(--gold);
+    margin-bottom:6px;
+    line-height:1.15;
+  }
+  .sub{
+    color:var(--lav); font-size:15px; margin-bottom:28px;
+  }
+
+  /* CAKE */
+  .cake{ margin:8px auto 28px; width:180px; }
+  .cake svg{ width:100%; overflow:visible; }
+  .flame{ transform-origin:center bottom; animation:flicker 1.4s infinite ease-in-out; }
+  .flame.off{ opacity:0; animation:none; }
+  @keyframes flicker{0%,100%{transform:scaleY(1) rotate(-1deg)} 50%{transform:scaleY(1.15) rotate(1deg)}}
+
+  .step{ display:none; }
+  .step.active{ display:block; animation:fadeIn .5s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)} }
+
+  .prompt{ font-size:15px; color:var(--cream); margin-bottom:18px; line-height:1.5; }
+  .prompt b{ color:var(--gold); }
+
+  .heart-btn, .opt-btn, .blow-btn{
+    font-family:'Fredoka',sans-serif;
+    border:none; cursor:pointer; color:var(--plum);
+    background:var(--gold);
+    border-radius:14px;
+    padding:14px 22px;
+    font-size:15px; font-weight:600;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 6px 0 #C98F1E;
+  }
+  .heart-btn:active, .opt-btn:active, .blow-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #C98F1E; }
+
+  .counter{ font-size:14px; color:var(--lav); margin-top:14px; }
+
+  .opts{ display:flex; flex-direction:column; gap:10px; }
+  .opt-btn{ background:rgba(255,255,255,.08); color:var(--cream); box-shadow:none; border:1px solid rgba(255,255,255,.15); }
+  .opt-btn.wrong{ animation:shake .35s ease; border-color:var(--coral); }
+  @keyframes shake{ 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .opt-btn.correct{ background:var(--gold); color:var(--plum); border-color:var(--gold); }
+
+  .msg{ font-family:'Caveat',cursive; font-size:26px; line-height:1.5; color:var(--cream); }
+  .msg .sign{ display:block; margin-top:18px; font-size:24px; color:var(--gold); }
+
+  .footer-note{ margin-top:26px; font-size:12px; color:var(--lav); }
+  .hidden{ display:none !important; }
+
+  canvas#confetti{ position:fixed; inset:0; pointer-events:none; z-index:5; }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<canvas id="confetti"></canvas>
+
+<div class="card">
+  <div class="eyebrow">sebuah kado kecil untuk</div>
+  <h1>Nafisa 🎉</h1>
+  <div class="sub" id="subtext">Selesaikan 3 tantangan untuk membuka ucapannya</div>
+
+  <div class="cake">
+    <svg viewBox="0 0 200 160">
+      <rect x="30" y="110" width="140" height="40" rx="10" fill="#5C3A21"/>
+      <rect x="40" y="80" width="120" height="35" rx="8" fill="#8A5A34"/>
+      <rect x="50" y="55" width="100" height="30" rx="6" fill="#B47B4E"/>
+      <g id="candles"></g>
+    </svg>
+  </div>
+
+  <!-- STEP 0: hearts -->
+  <div class="step active" id="step0">
+    <p class="prompt">Tantangan 1 — Tunjukkan sedikit sayang: klik tombol hati <b id="heartTarget">10</b> kali 💗</p>
+    <button class="heart-btn" id="heartBtn">Kirim Sayang 💗</button>
+    <div class="counter" id="heartCount">0 / 10</div>
+  </div>
+
+  <!-- STEP 1: quiz -->
+  <div class="step" id="step1">
+    <p class="prompt">Tantangan 2 — Jawab dengan benar:<br><b>Hal apa yang paling bikin hari makin baik?</b></p>
+    <div class="opts">
+      <button class="opt-btn" data-correct="0">Uang</button>
+      <button class="opt-btn" data-correct="0">Rebahan seharian</button>
+      <button class="opt-btn" data-correct="1">Dirayain sama orang tersayang 🥹</button>
+      <button class="opt-btn" data-correct="0">Deadline numpuk</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: blow candles -->
+  <div class="step" id="step2">
+    <p class="prompt">Tantangan 3 — Tiup semua lilinnya! Klik lilin satu per satu 🕯️</p>
+    <div class="counter" id="candleCount">0 / 5 lilin padam</div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="step" id="stepFinal">
+    <div class="msg">
+      Selamat ulang tahun, Nafisa! 🎂<br><br>
+      Semoga tahun ini penuh hal-hal baik, rezeki lancar, sehat terus,
+      dan makin banyak alasan buat senyum tiap hari.<br><br>
+      Terima kasih sudah jadi orang yang baik & tersayang.
+      Semoga semua harapan baikmu dikabulkan ya 💛
+      <span class="sign">— dengan sayang, untukmu 🎈</span>
+    </div>
+  </div>
+
+  <div class="footer-note">dibuat khusus untuk hari spesialmu ✨</div>
+</div>
+
+<script>
+// ambient stars
+const starsBox = document.getElementById('stars');
+for(let i=0;i<40;i++){
+  const s=document.createElement('span');
+  s.style.left=Math.random()*100+'%';
+  s.style.top=Math.random()*100+'%';
+  s.style.animationDelay=(Math.random()*3)+'s';
+  starsBox.appendChild(s);
+}
+
+// candles render
+const NUM_CANDLES = 5;
+const candlesG = document.getElementById('candles');
+const positions = [70,90,110,130,60].slice(0,NUM_CANDLES);
+for(let i=0;i<NUM_CANDLES;i++){
+  const x = 55 + i*22;
+  candlesG.innerHTML += `
+    <rect x="${x}" y="30" width="6" height="25" fill="#FFF8F0"/>
+    <ellipse class="flame" data-i="${i}" cx="${x+3}" cy="26" rx="5" ry="9" fill="#FF6F91"/>
+  `;
+}
+
+function goTo(id){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// STEP 0: hearts
+const HEART_GOAL = 10;
+let heartCount = 0;
+document.getElementById('heartTarget').textContent = HEART_GOAL;
+document.getElementById('heartBtn').addEventListener('click', ()=>{
+  heartCount++;
+  document.getElementById('heartCount').textContent = `${heartCount} / ${HEART_GOAL}`;
+  if(heartCount>=HEART_GOAL){
+    document.getElementById('subtext').textContent = 'Tantangan 1 selesai! Lanjut ya~';
+    setTimeout(()=>goTo('step1'), 500);
+  }
+});
+
+// STEP 1: quiz
+document.querySelectorAll('.opt-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if(btn.dataset.correct === '1'){
+      btn.classList.add('correct');
+      setTimeout(()=>goTo('step2'), 600);
+    } else {
+      btn.classList.add('wrong');
+      setTimeout(()=>btn.classList.remove('wrong'), 400);
+    }
+  });
+});
+
+// STEP 2: blow candles
+let candlesOut = 0;
+document.querySelectorAll('.flame').forEach(f=>{
+  f.addEventListener('click', ()=>{
+    if(f.classList.contains('off')) return;
+    f.classList.add('off');
+    candlesOut++;
+    document.getElementById('candleCount').textContent = `${candlesOut} / ${NUM_CANDLES} lilin padam`;
+    if(candlesOut>=NUM_CANDLES){
+      setTimeout(()=>{ goTo('stepFinal'); fireConfetti(); }, 400);
+    }
+  });
+});
+
+// lightweight confetti
+function fireConfetti(){
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const colors = ['#FF6F91','#FFC857','#B9A6C9','#FFF8F0'];
+  let particles = Array.from({length:140}, ()=>({
+    x: Math.random()*canvas.width,
+    y: -20 - Math.random()*canvas.height,
+    r: 4+Math.random()*5,
+    c: colors[Math.floor(Math.random()*colors.length)],
+    vy: 2+Math.random()*3,
+    vx: -1+Math.random()*2,
+    rot: Math.random()*360,
+    vr: -4+Math.random()*8
+  }));
+  let frames = 0;
+  function tick(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      p.y+=p.vy; p.x+=p.vx; p.rot+=p.vr;
+      ctx.save();
+      ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.c;
+      ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);
+      ctx.restore();
+    });
+    frames++;
+    if(frames<260) requestAnimationFrame(tick);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  tick();
+}
+window.addEventListener('resize', ()=>{
+  const c=document.getElementById('confetti');
+  c.width=innerWidth; c.height=innerHeight;
+});
+</script>
+</body>
+</html>
